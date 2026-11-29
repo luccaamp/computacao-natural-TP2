@@ -1,0 +1,48 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+.conda/
+
+# Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets (o zip original fica na pasta, mas fora do Git)
+tp2-bases.zip
+data/
+dados/
+aurora/
+boreal/
+caatinga/
+*.csv
+# CSVs pequenos de resultados podem ser versionados
+!resultados/*.csv
+
+# Saídas pesadas
+resultados/*.pkl
+resultados/*.npy
+resultados/*.npz
+*.pkl
+*.joblib
+*.h5
+*.pt
+figuras_tmp/
+logs/*.log
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX
+*.aux
+*.out
+*.toc
