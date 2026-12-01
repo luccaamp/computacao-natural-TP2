@@ -3,8 +3,10 @@
 # Célula única de definições: imports, dados, k-NN, voto, fitness, PSO,
 # busca aleatória, k-NN sem pesos e execução de experimentos.
 # =============================================================================
+import glob
 import os
 import time
+import zipfile
 from dataclasses import dataclass, asdict, replace
 from functools import lru_cache
 from typing import Optional
@@ -22,11 +24,31 @@ K_VALORES = np.arange(1, 52, 2)   # 26 valores possíveis de k
 # ----------------------------------------------------------------------------
 # Dados
 # ----------------------------------------------------------------------------
+def achar_arquivo(base, parte):
+    """Localiza <base>-<parte>.csv: procura em TP2_DADOS, dados/, na pasta atual e nas subpastas
+    (até 3 níveis); se não achar e existir tp2-bases.zip, extrai o zip em dados/."""
+    nome = f"{base}-{parte}.csv"
+    for raiz in [PASTA_DADOS, "dados", ".", "data", "bases", "tp2-bases"]:
+        for cand in [os.path.join(raiz, base, nome), os.path.join(raiz, nome)]:
+            if os.path.exists(cand):
+                return cand
+    for prof in ["*", "*/*", "*/*/*"]:
+        achados = sorted(glob.glob(os.path.join(prof, nome)))
+        if achados:
+            return achados[0]
+    for z in ["tp2-bases.zip", os.path.join("..", "tp2-bases.zip")]:
+        if os.path.exists(z):
+            with zipfile.ZipFile(z) as zf:
+                zf.extractall("dados")
+            return achar_arquivo(base, parte)
+    raise FileNotFoundError(f"Não encontrei {nome}. Coloque as bases em dados/<base>/ ou o tp2-bases.zip na pasta do notebook.")
+
+
 @lru_cache(maxsize=None)
 def carregar_base(base):
     """Lê treino e teste, padroniza com média/desvio do TREINO INTEIRO."""
-    tr = pd.read_csv(os.path.join(PASTA_DADOS, base, f"{base}-train.csv"), header=None).values
-    te = pd.read_csv(os.path.join(PASTA_DADOS, base, f"{base}-test.csv"), header=None).values
+    tr = pd.read_csv(achar_arquivo(base, "train"), header=None).values
+    te = pd.read_csv(achar_arquivo(base, "test"), header=None).values
     Xtr, ytr = tr[:, :-1].astype(float), tr[:, -1].astype(int)
     Xte, yte = te[:, :-1].astype(float), te[:, -1].astype(int)
     mu, sd = Xtr.mean(0), Xtr.std(0)

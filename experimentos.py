@@ -20,6 +20,7 @@ import sys
 import time
 from dataclasses import replace
 
+import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
@@ -46,8 +47,42 @@ ESTUDOS["iterativo"] = {"w=0.9->0.4,vmax=0.2": LIN, "w=0.9->0.4,vmax=0.5": repla
                         "w=0.9->0.4,vmax=1": replace(LIN, vmax=1.0)}
 
 
+CAMPOS_CFG = ["n_particulas", "n_iter", "w", "w_final", "c1", "c2", "vmax", "topologia", "v0", "n_amostra"]
+ESTUDOS_PARAM = ["inercia", "coef", "vmax", "enxame", "topologia", "iterativo"]
+
+
+def configs_estudadas():
+    """Fitness média por configuração DISTINTA (cada configuração conta uma vez, mesmo que apareça
+    em vários estudos com nomes diferentes), por base, a partir de resultados/<estudo>_resumo.csv."""
+    r = pd.concat([pd.read_csv(f"resultados/{e}_resumo.csv") for e in ESTUDOS_PARAM])
+    r["w_final"] = r["w_final"].astype(float)
+    chave = r[CAMPOS_CFG].astype(str).agg("|".join, axis=1)
+    r["config"] = chave
+    r = r.drop_duplicates(["config", "base", "seed"])
+    nomes = r.groupby("config")["variante"].first()
+    t = r.groupby(["config", "base"])[["fitness", "bacc_teste"]].mean().unstack("base")
+    t[("fitness", "media_bases")] = t["fitness"].mean(axis=1)
+    t.insert(0, "variante", nomes)
+    return t.sort_values(("fitness", "media_bases")), r
+
+
+def escolher_config_final(salvar=True):
+    """Escolhe a configuração final pela MENOR FITNESS MÉDIA nas três bases (nunca pelo teste)."""
+    t, r = configs_estudadas()
+    melhor = r[r.config == t.index[0]].iloc[0]
+    d = {c: (None if c == "w_final" and pd.isna(melhor[c]) else melhor[c]) for c in CAMPOS_CFG}
+    d = {k: (int(v) if k in ("n_particulas", "n_iter", "n_amostra") else v) for k, v in d.items()}
+    d = {k: (float(v) if isinstance(v, (float, np.floating)) else v) for k, v in d.items()}
+    if salvar:
+        with open("config_final.json", "w") as f:
+            json.dump({k: v for k, v in d.items() if getattr(SUG, k) != v}, f)
+    return PSOConfig(**d)
+
+
 def config_final():
-    """Configuração final, escolhida pela fitness e pelas curvas (config_final.json)."""
+    """Configuração final: lida de config_final.json (gerado por escolher_config_final)."""
+    if not os.path.exists("config_final.json"):
+        escolher_config_final()
     with open("config_final.json") as f:
         return replace(SUG, **json.load(f))
 

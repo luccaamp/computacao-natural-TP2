@@ -67,3 +67,11 @@ Regras combinadas com o usuário: nunca apagar arquivos, nunca usar `git reset -
 - Nenhum bug encontrado no código (resultados determinísticos por semente; o notebook refaz 2 buscas e confere igualdade com os CSVs).
 - Acrescentado: teste de Wilcoxon pareado (`comparacoes()`, `final_vs_sugerida()` em `analise.py`), média dos pbest nas curvas de todos os estudos, leituras em markdown em cada seção do notebook, nome e matrícula na capa, metodologia estatística e correções de texto no relatório (PSO × aleatória no teste não é significativo em boreal).
 - Entrega final: `entrega/TP2_CN.zip` = tp2.ipynb + relatorio_tp2.pdf + config_final.json + resultados/*.csv (testado: extraído em pasta limpa só com `dados/`, executa sem erro).
+
+## Revisão após críticas de outra IA (30/11, ~22h30)
+
+- Notebook portável: `achar_arquivo` localiza as bases (dados/, pasta atual, subpastas ou extrai `tp2-bases.zip`); `garantir()` roda só as buscas que faltam. Testado em pasta limpa só com o zip da entrega + tp2-bases.zip.
+- Configuração final escolhida por função (`escolher_config_final`: menor fitness média nas 3 bases entre as 13 configurações distintas) → mesma escolha (inércia 0,9→0,4).
+- Spearman fitness×teste sem duplicatas: 0,75 / 0,39 / 0,83.
+- Relatório: metodologia experimental, pseudocódigo, p-valores na Tabela 1, figuras de c1/c2 e topologia, números corrigidos (últ. melhora, velocidade vmax=1, fração de melhora), limitação da escolha da configuração final.
+- Tempo por busca mantido como medido aqui (5,8–6,6 s na VM de 2 núcleos).

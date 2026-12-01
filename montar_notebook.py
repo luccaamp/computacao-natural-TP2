@@ -14,12 +14,12 @@ an = an[an.index("R, F ="):an.index('if __name__ == "__main__":')]
 an = "import matplotlib.pyplot as plt\nfrom scipy.stats import wilcoxon\nfrom IPython.display import Image, display\n" + an
 
 LEITURA = {
- "inercia": "**Leitura.** ω = 0,4 converge cedo (diversidade final 3–5% da inicial, velocidade caindo quase monotonicamente); ω = 0,9 ainda explora no fim (diversidade ~1/3 da inicial, velocidade alta, poucas partículas melhorando o pbest). A inércia linear 0,9→0,4 explora no começo e refina no fim, e deu a melhor fitness nas três bases. Convergir cedo custa mais nas bases com mais dimensões (caatinga, p = 120: ω = 0,4 fica 0,025 pior na fitness); em boreal (p = 30) quase não faz diferença.",
+ "inercia": "**Leitura.** ω = 0,4 converge cedo (diversidade final 3–5% da inicial, velocidade caindo quase monotonicamente); ω = 0,9 ainda explora no fim (diversidade ~1/3 da inicial, velocidade alta, poucas partículas melhorando o pbest). A inércia linear 0,9→0,4 explora no começo e refina no fim, deu a melhor fitness nas três bases e, em aurora e caatinga, mantém a maior fração de partículas melhorando o pbest nas últimas iterações (0,38 e 0,47 nas iterações 20–24). Convergir cedo custa mais nas bases com mais dimensões (caatinga, p = 120: ω = 0,4 fica 0,025 pior na fitness); em boreal (p = 30) quase não faz diferença.",
  "coef": "**Leitura.** A configuração cognitiva mantém o enxame espalhado (buscas quase independentes); a social converge no mesmo ritmo da balanceada e teve a pior fitness nas três bases. As diferenças finais (≤ 0,012) ficam dentro da variação entre sementes: é o parâmetro de menor efeito.",
  "vmax": "**Leitura.** vmax = 0,05 limita tanto o passo que o enxame não atravessa o espaço em 24 iterações (pior variante nas três bases). vmax = 1 mantém a diversidade alta até o fim: ajuda em aurora, é neutro em boreal e atrapalha em caatinga (121 dimensões, passos grandes impedem o refinamento). vmax = 0,2 é o mais robusto.",
  "enxame": "**Leitura.** Com o mesmo orçamento, 50×10 ainda explora quando as avaliações acabam (diversidade e velocidade altas); 10×50 converge cedo e fica dependente da inicialização (pior em aurora, com o maior desvio no teste; melhor fitness em caatinga). 20×25 é o mais estável.",
  "topologia": "**Leitura.** No anel, a informação se espalha devagar: a diversidade final fica em ~70% da inicial e o enxame não chega a explotar em 25 iterações. Fitness pior nas três bases; no teste empata em aurora e boreal e perde em caatinga.",
- "iterativo": "**Leitura.** Com a inércia linear fixa, vmax = 0,5 empata com 0,2 em aurora e boreal (diferença menor que o desvio) e perde em caatinga; vmax = 1 piora nas três. Escolha final, pela fitness e sem olhar o teste: configuração sugerida com inércia linear 0,9→0,4 (vmax = 0,2).",
+ "iterativo": "**Leitura.** Com a inércia linear fixa, vmax = 0,5 empata com 0,2 em aurora e boreal (diferença menor que o desvio) e perde em caatinga; vmax = 1 piora nas três. A escolha formal está na Seção 6.",
 }
 
 c = []
@@ -85,19 +85,27 @@ c.append(md("""
 
 Cada busca (base, variante, semente) é independente e roda em paralelo. Todos os experimentos usam **10 sementes** (0–9).
 A semente define a amostra estratificada da fitness, compartilhada por PSO, busca aleatória e k-NN sem pesos.
-Com 2 núcleos, o conjunto completo levou cerca de 45 minutos. Com `RODAR = False`, os CSVs já salvos em `resultados/` são usados.
+Com 2 núcleos, o conjunto completo levou cerca de 45 minutos. Com `RODAR = False`, os CSVs já salvos em `resultados/` são usados e só as buscas que faltarem são executadas (se a pasta `resultados/` não existir, tudo é rodado). As bases são localizadas automaticamente (`dados/`, pasta atual, subpastas ou `tp2-bases.zip`).
 """))
 c.append(code("""
-RODAR = False
+RODAR = False   # False: usa os resultados salvos em resultados/ e roda SÓ as buscas que faltarem; True: refaz todas
 ORDEM = ["comparacoes", "inercia", "coef", "vmax", "enxame", "topologia", "iterativo", "final", "amostra"]
-if RODAR:
+
+def garantir(e, refazer=False):
+    if os.path.exists(f"resultados/{e}_resumo.csv") and not refazer:
+        return
+    if e == "final":                        # a configuração final é escolhida pela fitness dos estudos
+        escolher_config_final()
     os.makedirs(PARTES, exist_ok=True)
-    for e in ORDEM:
-        J = lista_jobs(e, range(10))
-        falta = [j for j in J if not os.path.exists(_arquivo(*j[1:4], j[5]))]
-        Parallel(n_jobs=-1)(delayed(_job)(*j) for j in falta)
-        juntar(e, J)
-print(open("config_final.json").read())
+    J = lista_jobs(e, range(10))
+    falta = [j for j in J if refazer or not os.path.exists(_arquivo(*j[1:4], j[5]))]
+    print(f"[{e}] rodando {len(falta)} buscas...")
+    Parallel(n_jobs=-1)(delayed(_job)(*j) for j in falta)
+    juntar(e, J)
+
+for e in ORDEM:
+    garantir(e, RODAR)
+print("Resultados disponíveis:", sorted(f for f in os.listdir("resultados") if f.endswith("_resumo.csv")))
 """))
 c.append(md("Funções de análise (tabelas e figuras a partir dos CSVs)."))
 c.append(code(an + "\npd.set_option('display.width', 250); pd.set_option('display.max_columns', 30)\n"
@@ -118,7 +126,7 @@ em aurora e boreal (8/10 e 7/10) ela não é significativa (p = 0,16). Parte do 
 de classe (o k-NN sem pesos já sobe 0,13–0,15); os pesos acrescentam de 0,05 (boreal) a 0,18 (caatinga, a base com mais atributos).
 """))
 c.append(code("pso_vs_aleatoria(); mostrar('pso_vs_aleatoria.png')"))
-c.append(md("A busca aleatória praticamente estaciona depois de 100–150 avaliações; o PSO continua melhorando até o fim do orçamento (o gbest melhora até a iteração 21–23 de 24)."))
+c.append(md("A busca aleatória praticamente estaciona depois de 100–150 avaliações; o PSO continua melhorando até perto do fim do orçamento (com a configuração sugerida, a última melhora do gbest ocorre em média na iteração 21 de 24)."))
 c.append(code("curvas('comparacoes', ('gbest', 'pbest_media', 'diversidade', 'velocidade', 'frac_melhora')); mostrar('curvas_comparacoes.png')"))
 for e, t in [("inercia", "Inércia ω"), ("coef", "Coeficientes c1 e c2"), ("vmax", "Velocidade máxima"),
              ("enxame", "Tamanho do enxame × iterações (mesmo orçamento, eixo x em avaliações)"),
@@ -131,9 +139,21 @@ for e, t in [("inercia", "Inércia ω"), ("coef", "Coeficientes c1 e c2"), ("vma
 c.append(md("""
 ## 6. Configuração final
 
-Escolhida pela **fitness** e pelas curvas (nunca pelo teste): inércia linear 0,9 → 0,4, demais parâmetros como na sugerida.
-Rodada nas mesmas 10 sementes; os métodos de comparação não mudam.
+A escolha é feita por uma função (`escolher_config_final`): entre as **13 configurações distintas** estudadas (cada uma contada uma vez,
+mesmo quando aparece em vários estudos), vence a de **menor fitness média nas três bases** — o teste nunca é usado na escolha.
+A tabela mostra também a bacc de teste média de cada configuração, só para verificar a pergunta "melhor fitness = melhor teste?".
 """))
+c.append(code("""
+tab, _ = configs_estudadas()
+display(tab.round(4))
+cf = escolher_config_final()
+print("Configuração escolhida:", cf)
+from scipy.stats import spearmanr
+for b in BASES:
+    print(f"{b:9s} Spearman(−fitness, teste) entre as {len(tab)} configurações distintas = "
+          f"{spearmanr(-tab[('fitness', b)], tab[('bacc_teste', b)]).correlation:.2f}")
+"""))
+c.append(md("Resultado da configuração final nas mesmas 10 sementes (os métodos de comparação não mudam):"))
 c.append(code("""
 display(comparacoes("final"))
 display(final_vs_sugerida())
