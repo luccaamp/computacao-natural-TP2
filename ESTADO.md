@@ -55,3 +55,15 @@ Trabalho Prático 2 de **Computação Natural (UFMG, Prof. Gisele L. Pappa)**: i
 - **Não há remote do GitHub** configurado; o repositório Git é só local.
 
 Regras combinadas com o usuário: nunca apagar arquivos, nunca usar `git reset --hard` nem reescrever o histórico.
+
+## GitHub (28/11, ~21h15)
+
+- Repositório **público**: https://github.com/luccaamp/computacao-natural-TP2 — branch `main` = commit `6cd100c`, que é o branch local `publico` (sem slides nem enunciado) refeito com o e-mail `128113181+luccaamp@users.noreply.github.com`, porque a conta bloqueia push com o e-mail privado.
+- O `master` local continua com o histórico completo (inclui os slides) e **não deve ser enviado** ao repositório público.
+- Push feito pela sessão do Claude (app do Claude no GitHub instalado). Novos commits que forem para o GitHub devem usar o e-mail noreply acima.
+
+## Auditoria final (30/11, ~22h)
+
+- Nenhum bug encontrado no código (resultados determinísticos por semente; o notebook refaz 2 buscas e confere igualdade com os CSVs).
+- Acrescentado: teste de Wilcoxon pareado (`comparacoes()`, `final_vs_sugerida()` em `analise.py`), média dos pbest nas curvas de todos os estudos, leituras em markdown em cada seção do notebook, nome e matrícula na capa, metodologia estatística e correções de texto no relatório (PSO × aleatória no teste não é significativo em boreal).
+- Entrega final: `entrega/TP2_CN.zip` = tp2.ipynb + relatorio_tp2.pdf + config_final.json + resultados/*.csv (testado: extraído em pasta limpa só com `dados/`, executa sem erro).

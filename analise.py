@@ -4,6 +4,7 @@ import numpy as np, pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from scipy.stats import wilcoxon
 
 R, F = "resultados", "figuras"
 os.makedirs(F, exist_ok=True)
@@ -21,7 +22,7 @@ def ms(x):
     return f"{x.mean():.3f} ± {x.std():.3f}"
 
 
-def curvas(exp, stats=("gbest", "diversidade", "velocidade", "frac_melhora"), eixo_aval=False):
+def curvas(exp, stats=("gbest", "pbest_media", "diversidade", "velocidade", "frac_melhora"), eixo_aval=False):
     h = pd.read_csv(f"{R}/{exp}_hist.csv")
     vars_ = list(dict.fromkeys(h["variante"]))
     nomes = dict(STATS)
@@ -84,11 +85,30 @@ def comparacoes(pso_exp="comparacoes"):
             lin[m] = ms(M.bacc_teste)
             lin[f"vence_{m}"] = f"{int((P.bacc_teste > M.bacc_teste).sum())}/{len(P)}"
             if m != "knn_padrao":
+                lin[f"p_teste_{m}"] = f"{wilcoxon(P.bacc_teste, M.bacc_teste).pvalue:.4f}"
                 lin[f"{m}_fit"] = ms(M.fitness)
                 lin[f"vence_fit_{m}"] = f"{int((P.fitness < M.fitness).sum())}/{len(P)}"
+                lin[f"p_fit_{m}"] = f"{wilcoxon(P.fitness, M.fitness).pvalue:.4f}"
         linhas.append(lin)
     t = pd.DataFrame(linhas)
     t.to_csv(f"{R}/tabela_comparacoes_{pso_exp}.csv", index=False)
+    return t
+
+
+def final_vs_sugerida():
+    """Configuração final x sugerida, pareadas por semente (mesma amostra), com teste de Wilcoxon."""
+    s = pd.read_csv(f"{R}/comparacoes_resumo.csv"); f = pd.read_csv(f"{R}/final_resumo.csv")
+    linhas = []
+    for b in BASES:
+        a, z = s[s.base == b].set_index("seed"), f[f.base == b].set_index("seed").loc[s[s.base == b].seed]
+        linhas.append(dict(base=b, dif_teste=f"{(z.bacc_teste - a.bacc_teste).mean():+.3f}",
+                           dp_teste_final=f"{z.bacc_teste.std():.3f}",
+                           final_melhor_teste=f"{int((z.bacc_teste > a.bacc_teste).sum())}/10",
+                           p_teste=f"{wilcoxon(z.bacc_teste, a.bacc_teste).pvalue:.3f}",
+                           dif_fitness=f"{(z.fitness - a.fitness).mean():+.3f}",
+                           final_melhor_fitness=f"{int((z.fitness < a.fitness).sum())}/10",
+                           p_fitness=f"{wilcoxon(z.fitness, a.fitness).pvalue:.3f}"))
+    t = pd.DataFrame(linhas); t.to_csv(f"{R}/tabela_final_vs_sugerida.csv", index=False)
     return t
 
 
