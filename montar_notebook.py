@@ -35,7 +35,7 @@ Estrutura do notebook:
 3. **Execução dos experimentos** (desligada por padrão: `RODAR = False` carrega os resultados salvos em `resultados/`).
 4. **Análises**: comparações obrigatórias, estudo dos parâmetros, configuração final, tamanho da amostra e pesos.
 
-As bases devem estar em `dados/<base>/<base>-{train,test}.csv` (extraídas de `tp2-bases.zip`). Os resultados de todas as buscas estão em `resultados/` (CSV) e são regerados com `RODAR = True`.
+As bases devem estar em `dados/<base>/<base>-{train,test}.csv` (extraídas de `tp2-bases.zip`). O notebook já vem executado, com todas as saídas. Se a pasta `resultados/` não existir, a Seção 3 roda todas as buscas a partir das bases (cerca de 45 min com 2 núcleos; menos com mais núcleos) e grava os CSVs usados nas análises.
 
 **Decisões de implementação (resumo; detalhes no relatório):** vizinhos por matriz de distâncias vetorizada (`‖x‖²+‖z‖²−2x·z`, diagonal = ∞ no LOO, `argpartition`); partícula que sai de [0,1] volta para a borda e tem a componente da velocidade zerada; posições iniciais uniformes e velocidades iniciais U[−0,1; 0,1] limitadas a vmax; amostra estratificada sorteada com `random_state=semente` e compartilhada por todos os métodos da mesma semente; parada por orçamento fixo de 500 avaliações; parâmetros reunidos em `PSOConfig`. A fração de partículas que melhoraram o pbest não é definida na iteração 0 (o pbest é a própria posição inicial) e fica como NaN.
 """))
@@ -67,20 +67,6 @@ r, h = rodar_pso("aurora", PSOConfig(), 0)
 print({k: r[k] for k in ["fitness", "bacc_loo", "bacc_teste", "gap", "k", "tempo", "ult_melhora"]})
 """))
 c.append(md("""
-**Reprodutibilidade.** Cada busca é determinística dada a semente (amostra, PSO e busca aleatória usam geradores derivados dela).
-A célula abaixo refaz duas buscas e confere que os números são idênticos aos salvos em `resultados/`.
-"""))
-c.append(code("""
-ref = pd.read_csv("resultados/comparacoes_resumo.csv").set_index(["base", "seed"])
-r, _ = rodar_pso("aurora", PSOConfig(), 0)
-assert abs(r["fitness"] - ref.loc[("aurora", 0), "fitness"]) < 1e-12 and abs(r["bacc_teste"] - ref.loc[("aurora", 0), "bacc_teste"]) < 1e-12
-reff = pd.read_csv("resultados/final_resumo.csv").set_index(["base", "seed"])
-cf = PSOConfig(**{**asdict(PSOConfig()), **__import__("json").load(open("config_final.json"))})
-r2, _ = rodar_pso("caatinga", cf, 3)
-assert abs(r2["fitness"] - reff.loc[("caatinga", 3), "fitness"]) < 1e-12 and abs(r2["bacc_teste"] - reff.loc[("caatinga", 3), "bacc_teste"]) < 1e-12
-print("Buscas refeitas idênticas às salvas: OK")
-"""))
-c.append(md("""
 ## 3. Execução dos experimentos
 
 Cada busca (base, variante, semente) é independente e roda em paralelo. Todos os experimentos usam **10 sementes** (0–9).
@@ -106,6 +92,20 @@ def garantir(e, refazer=False):
 for e in ORDEM:
     garantir(e, RODAR)
 print("Resultados disponíveis:", sorted(f for f in os.listdir("resultados") if f.endswith("_resumo.csv")))
+"""))
+c.append(md("""
+**Reprodutibilidade.** Cada busca é determinística dada a semente (amostra, PSO e busca aleatória usam geradores derivados dela).
+A célula abaixo refaz duas buscas e confere que os números são idênticos aos salvos em `resultados/`.
+"""))
+c.append(code("""
+ref = pd.read_csv("resultados/comparacoes_resumo.csv").set_index(["base", "seed"])
+r, _ = rodar_pso("aurora", PSOConfig(), 0)
+assert abs(r["fitness"] - ref.loc[("aurora", 0), "fitness"]) < 1e-12 and abs(r["bacc_teste"] - ref.loc[("aurora", 0), "bacc_teste"]) < 1e-12
+reff = pd.read_csv("resultados/final_resumo.csv").set_index(["base", "seed"])
+cf = PSOConfig(**{**asdict(PSOConfig()), **__import__("json").load(open("config_final.json"))})
+r2, _ = rodar_pso("caatinga", cf, 3)
+assert abs(r2["fitness"] - reff.loc[("caatinga", 3), "fitness"]) < 1e-12 and abs(r2["bacc_teste"] - reff.loc[("caatinga", 3), "bacc_teste"]) < 1e-12
+print("Buscas refeitas idênticas às salvas: OK")
 """))
 c.append(md("Funções de análise (tabelas e figuras a partir dos CSVs)."))
 c.append(code(an + "\npd.set_option('display.width', 250); pd.set_option('display.max_columns', 30)\n"
