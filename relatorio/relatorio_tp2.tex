@@ -88,7 +88,7 @@ caatinga & teste & \textbf{0,904\pmm0,024} & 0,622 (10/10) & 0,725\pmm0,013 (10/
 \end{tabular}}
 \end{table}
 
-Em média, o PSO supera todas as alternativas nas três bases (Tabela~\ref{tab:comp}). O maior salto vem do voto da Introdução: o $k$-NN sem pesos já supera o padrão em 0,13--0,15 de bacc, porque o fator $n/(c\,n_i)$ compensa o desbalanceamento do treino e o $k$ maior suaviza o ruído. Os pesos acrescentam mais 0,05 (boreal) a 0,18 (caatinga), e o ganho é maior justamente na base com mais atributos ($p=120$), onde há mais ruído para atenuar. A busca aleatória também melhora sobre o $k$-NN sem pesos, mas fica bem atrás do PSO na fitness (Figura~\ref{fig:conv}): depois de 100--150 avaliações ela praticamente estaciona, enquanto o PSO continua melhorando até o fim do orçamento. Em $p+1$ dimensões, um ponto sorteado ao acaso dificilmente acerta ao mesmo tempo dezenas de pesos baixos nos ruídos e altos nos úteis, e o PSO aproveita a informação de onde já encontrou boas soluções. Pelo teste de Wilcoxon, o PSO é melhor que o $k$-NN sem pesos no teste nas três bases ($p\le0{,}004$) e melhor que a busca aleatória na fitness nas três ($p\le0{,}004$). No teste, porém, a vantagem sobre a aleatória só é significativa em caatinga (10/10 sementes, $p=0{,}002$); em aurora e boreal (8/10 e 7/10, $p=0{,}16$) ela não pode ser afirmada com 10 sementes.
+Em média, o PSO supera todas as alternativas nas três bases (Tabela~\ref{tab:comp}). O maior salto vem do voto da Introdução: o $k$-NN sem pesos já supera o padrão em 0,13--0,15 de bacc, porque o fator $n/(c\,n_i)$ compensa o desbalanceamento do treino e o $k$ maior suaviza o ruído. Com a configuração sugerida, os pesos acrescentam mais 0,05 (boreal) a 0,18 (caatinga) sobre o $k$-NN sem pesos, e o ganho é maior justamente na base com mais atributos ($p=120$), onde há mais ruído para atenuar. A busca aleatória também melhora sobre o $k$-NN sem pesos, mas fica bem atrás do PSO na fitness (Figura~\ref{fig:conv}): depois de 100--150 avaliações ela praticamente estaciona, enquanto o PSO continua melhorando até o fim do orçamento. Em $p+1$ dimensões, um ponto sorteado ao acaso dificilmente acerta ao mesmo tempo dezenas de pesos baixos nos ruídos e altos nos úteis, e o PSO aproveita a informação de onde já encontrou boas soluções. Pelo teste de Wilcoxon, o PSO é melhor que o $k$-NN sem pesos no teste nas três bases ($p\le0{,}004$) e melhor que a busca aleatória na fitness nas três ($p\le0{,}004$). No teste, porém, a vantagem sobre a aleatória só é significativa em caatinga (10/10 sementes, $p=0{,}002$); em aurora e boreal (8/10 e 7/10, $p=0{,}16$) ela não pode ser afirmada com 10 sementes.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{pso_vs_aleatoria.png}
@@ -101,38 +101,38 @@ Em média, o PSO supera todas as alternativas nas três bases (Tabela~\ref{tab:c
 Mudamos um parâmetro por vez a partir da configuração sugerida, sempre com 500 avaliações. A Tabela~\ref{tab:param} resume os resultados, e as Figuras~\ref{fig:inercia}--\ref{fig:anel} mostram as curvas. Um comportamento é comum a todas as variantes: o gbest continua melhorando perto do fim do orçamento. Nas variantes com 25 iterações, a última melhora ocorre em média entre a iteração 18 ($\omega=0{,}9$ em boreal) e a 24; com 50$\times$10 ela ocorre na iteração 8 de 9 e com 10$\times$50, na 42 de 49. Nenhuma configuração estagnou de fato. Com 500 avaliações o PSO é limitado pelo orçamento, e as diferenças entre variantes estão em quanto da busca cada uma gasta explorando ou refinando.
 
 \begin{table}[H]\centering\small
-\caption{Estudo dos parâmetros (10 sementes): fitness e bacc de teste (média\pmm desvio), diversidade final relativa e última iteração de melhora do gbest. Em negrito, a melhor fitness de cada bloco e base.}
+\caption{Estudo dos parâmetros (10 sementes): fitness e bacc de teste (média\pmm desvio-padrão entre sementes) e diversidade final relativa (média). Em negrito, a melhor fitness média de cada bloco e base.}
 \label{tab:param}
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{l ccc ccc ccc}
+\resizebox{\textwidth}{!}{\begin{tabular}{l ccc ccc ccc}
 \toprule
  & \multicolumn{3}{c}{aurora} & \multicolumn{3}{c}{boreal} & \multicolumn{3}{c}{caatinga}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
 Variante & fitness & teste & div.\,rel. & fitness & teste & div.\,rel. & fitness & teste & div.\,rel.\\
 \midrule
-$\omega=0{,}4$ & 0,190 & 0,802 & 0,05 & 0,168 & 0,759 & 0,04 & 0,131 & 0,885 & 0,03\\
-$\omega=0{,}7$ (sug.) & 0,184 & 0,823 & 0,17 & 0,168 & 0,755 & 0,17 & 0,117 & 0,904 & 0,18\\
-$\omega=0{,}9$ & 0,174 & 0,844 & 0,32 & 0,178 & 0,743 & 0,33 & 0,135 & 0,897 & 0,33\\
-$\omega$: 0,9$\to$0,4 & \textbf{0,168} & 0,847 & 0,10 & \textbf{0,165} & 0,748 & 0,14 & \textbf{0,106} & 0,907 & 0,09\\
+$\omega=0{,}4$ & 0,190\pmm0,021 & 0,802\pmm0,046 & 0,05 & 0,168\pmm0,021 & 0,759\pmm0,025 & 0,04 & 0,131\pmm0,016 & 0,885\pmm0,015 & 0,03\\
+$\omega=0{,}7$ (sug.) & 0,184\pmm0,044 & 0,823\pmm0,069 & 0,17 & 0,168\pmm0,030 & 0,755\pmm0,035 & 0,17 & 0,117\pmm0,029 & 0,904\pmm0,024 & 0,18\\
+$\omega=0{,}9$ & 0,174\pmm0,039 & 0,844\pmm0,063 & 0,32 & 0,178\pmm0,025 & 0,743\pmm0,032 & 0,33 & 0,135\pmm0,025 & 0,897\pmm0,034 & 0,33\\
+$\omega$: 0,9$\to$0,4 & \textbf{0,168}\pmm0,034 & 0,847\pmm0,051 & 0,10 & \textbf{0,165}\pmm0,032 & 0,748\pmm0,031 & 0,14 & \textbf{0,106}\pmm0,032 & 0,907\pmm0,022 & 0,09\\
 \midrule
-$c_1=c_2=1{,}5$ (sug.) & \textbf{0,184} & 0,823 & 0,17 & \textbf{0,168} & 0,755 & 0,17 & \textbf{0,117} & 0,904 & 0,18\\
-cognitivo (2,5; 0,5) & 0,187 & 0,831 & 0,38 & 0,173 & 0,758 & 0,32 & 0,120 & 0,898 & 0,29\\
-social (0,5; 2,5) & 0,196 & 0,815 & 0,16 & 0,175 & 0,750 & 0,17 & 0,126 & 0,903 & 0,19\\
+$c_1=c_2=1{,}5$ (sug.) & \textbf{0,184}\pmm0,044 & 0,823\pmm0,069 & 0,17 & \textbf{0,168}\pmm0,030 & 0,755\pmm0,035 & 0,17 & \textbf{0,117}\pmm0,029 & 0,904\pmm0,024 & 0,18\\
+cognitivo (2,5; 0,5) & 0,187\pmm0,031 & 0,831\pmm0,055 & 0,38 & 0,173\pmm0,031 & 0,758\pmm0,024 & 0,32 & 0,120\pmm0,024 & 0,898\pmm0,018 & 0,29\\
+social (0,5; 2,5) & 0,196\pmm0,052 & 0,815\pmm0,096 & 0,16 & 0,175\pmm0,032 & 0,750\pmm0,025 & 0,17 & 0,126\pmm0,020 & 0,903\pmm0,017 & 0,19\\
 \midrule
-$v_{\max}=0{,}05$ & 0,214 & 0,797 & 0,10 & 0,179 & 0,749 & 0,07 & 0,146 & 0,865 & 0,06\\
-$v_{\max}=0{,}2$ (sug.) & 0,184 & 0,823 & 0,17 & \textbf{0,168} & 0,755 & 0,17 & \textbf{0,117} & 0,904 & 0,18\\
-$v_{\max}=1$ & \textbf{0,165} & 0,846 & 0,30 & 0,169 & 0,753 & 0,28 & 0,141 & 0,879 & 0,30\\
+$v_{\max}=0{,}05$ & 0,214\pmm0,042 & 0,797\pmm0,060 & 0,10 & 0,179\pmm0,024 & 0,749\pmm0,019 & 0,07 & 0,146\pmm0,029 & 0,865\pmm0,027 & 0,06\\
+$v_{\max}=0{,}2$ (sug.) & 0,184\pmm0,044 & 0,823\pmm0,069 & 0,17 & \textbf{0,168}\pmm0,030 & 0,755\pmm0,035 & 0,17 & \textbf{0,117}\pmm0,029 & 0,904\pmm0,024 & 0,18\\
+$v_{\max}=1$ & \textbf{0,165}\pmm0,039 & 0,846\pmm0,042 & 0,30 & 0,169\pmm0,022 & 0,753\pmm0,022 & 0,28 & 0,141\pmm0,033 & 0,879\pmm0,029 & 0,30\\
 \midrule
-20$\times$25 (sug.) & \textbf{0,184} & 0,823 & 0,17 & \textbf{0,168} & 0,755 & 0,17 & 0,117 & 0,904 & 0,18\\
-50$\times$10 & 0,190 & 0,839 & 0,27 & 0,191 & 0,749 & 0,29 & 0,122 & 0,906 & 0,27\\
-10$\times$50 & 0,206 & 0,778 & 0,13 & 0,175 & 0,749 & 0,10 & \textbf{0,115} & 0,897 & 0,09\\
+20$\times$25 (sug.) & \textbf{0,184}\pmm0,044 & 0,823\pmm0,069 & 0,17 & \textbf{0,168}\pmm0,030 & 0,755\pmm0,035 & 0,17 & 0,117\pmm0,029 & 0,904\pmm0,024 & 0,18\\
+50$\times$10 & 0,190\pmm0,036 & 0,839\pmm0,060 & 0,27 & 0,191\pmm0,024 & 0,749\pmm0,021 & 0,29 & 0,122\pmm0,028 & 0,906\pmm0,024 & 0,27\\
+10$\times$50 & 0,206\pmm0,066 & 0,778\pmm0,120 & 0,13 & 0,175\pmm0,023 & 0,749\pmm0,014 & 0,10 & \textbf{0,115}\pmm0,039 & 0,897\pmm0,034 & 0,09\\
 \midrule
-global (sug.) & \textbf{0,184} & 0,823 & 0,17 & \textbf{0,168} & 0,755 & 0,17 & \textbf{0,117} & 0,904 & 0,18\\
-anel & 0,197 & 0,832 & 0,71 & 0,183 & 0,756 & 0,70 & 0,152 & 0,877 & 0,69\\
+global (sug.) & \textbf{0,184}\pmm0,044 & 0,823\pmm0,069 & 0,17 & \textbf{0,168}\pmm0,030 & 0,755\pmm0,035 & 0,17 & \textbf{0,117}\pmm0,029 & 0,904\pmm0,024 & 0,18\\
+anel & 0,197\pmm0,030 & 0,832\pmm0,041 & 0,71 & 0,183\pmm0,023 & 0,756\pmm0,020 & 0,70 & 0,152\pmm0,012 & 0,877\pmm0,016 & 0,69\\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
-Os desvios-padrão entre sementes ficam entre 0,02 e 0,07 na fitness e entre 0,01 e 0,12 no teste (estão nas tabelas do notebook), e são da mesma ordem das diferenças entre variantes. Por isso, as conclusões abaixo se apoiam em tendências que se repetem entre bases e nas curvas, e não em uma única diferença de média.
+Os desvios-padrão entre sementes ficam entre 0,01 e 0,07 na fitness e entre 0,01 e 0,12 no teste e são da mesma ordem das diferenças entre variantes. Por isso, as conclusões abaixo se apoiam em tendências que se repetem entre bases e nas curvas, e não em uma única diferença de média.
 
 \paragraph{Inércia (Fig.~\ref{fig:inercia}).} É o parâmetro com o efeito mais nítido nas curvas. Com $\omega=0{,}4$ as partículas freiam rápido: a velocidade cai quase monotonicamente e a diversidade termina em 3--5\% da inicial, ou seja, o enxame converge cedo em torno do gbest. Com $\omega=0{,}9$ a velocidade quase não cai depois do pico inicial, e a diversidade estaciona em cerca de um terço da inicial: no fim do orçamento o enxame ainda explora e passa por cima das regiões boas (só 10--20\% das partículas ainda melhoram o pbest). A inércia linear 0,9$\to$0,4 se comporta como $\omega=0{,}9$ no começo e se junta no fim. Ela deu a melhor fitness nas três bases, e, em aurora e caatinga, é a que mantém a maior fração de partículas melhorando o pbest no fim (0,38 e 0,47 nas iterações 20--24, contra 0,14--0,33 das inércias constantes), sinal de que ainda está refinando. A desvantagem vista em aula (o enxame não volta a explorar) não chega a aparecer em 25 iterações. Convergir cedo prejudica sobretudo as bases com mais dimensões: em caatinga ($p=120$), $\omega=0{,}4$ fica 0,025 pior que a linear na fitness e 0,022 no teste. Em boreal ($p=30$), $\omega=0{,}4$ empata com a sugerida.
 
@@ -222,7 +222,7 @@ caatinga & 0,5\,s & 6,6\,s & 27,3\,s & 0,849 & 0,907 & \textbf{0,918} & $-0{,}03
 \end{tabular}
 \end{table}
 
-O custo cresce aproximadamente com $n^2$ (o LOO calcula $n^2$ distâncias): de 1.000 para 2.000 exemplos, o tempo de uma busca quadruplica (6\,s $\to$ 25\,s), e com 250 exemplos cai para menos de meio segundo (Tabela~\ref{tab:amostra}, Figura~\ref{fig:amostra}). Com 250 exemplos e dezenas de pesos para ajustar, o PSO \textbf{sobreajusta a amostra}. Em aurora, por exemplo, a amostra de 250 tem só cerca de 14 exemplos da classe rara, e o PSO encontra pesos que acertam esses poucos exemplos por LOO ($1-f$ alto) sem generalizar: o teste cai 0,18 e o gap sobe para $+0{,}16$. Com 2.000 exemplos, a fitness é uma estimativa mais fiel, o teste melhora nas três bases (de $+0{,}011$ a $+0{,}027$ sobre 1.000) e o gap encolhe. A amostra de 1.000 é um bom compromisso entre custo e qualidade.
+O custo cresce aproximadamente com $n^2$ (o LOO calcula $n^2$ distâncias): de 1.000 para 2.000 exemplos, o tempo de uma busca quadruplica (6\,s $\to$ 25\,s), e com 250 exemplos cai para menos de meio segundo (Tabela~\ref{tab:amostra}, Figura~\ref{fig:amostra}). Com 250 exemplos e dezenas de pesos para ajustar, o PSO \textbf{sobreajusta a amostra}. Em aurora, por exemplo, a amostra de 250 tem só cerca de 14 exemplos da classe rara, e o PSO encontra pesos que acertam esses poucos exemplos por LOO ($1-f$ alto) sem generalizar: o teste cai 0,18 e o gap sobe para $+0{,}16$. Com 2.000 exemplos, a fitness é uma estimativa mais fiel, o teste melhora nas três bases (de $+0{,}011$ a $+0{,}027$ sobre 1.000) e o gap encolhe. Em boreal, a fitness média do gbest chega a piorar (0,186, contra 0,165 com 1.000) enquanto o teste melhora: com mais exemplos, a busca tem menos chance de achar pesos que acertam a amostra por acaso, e a estimativa fica menos otimista. A amostra de 1.000 é um bom compromisso entre custo e qualidade.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{gap_amostra.png}
@@ -248,7 +248,7 @@ O gap tem os dois sinais. Três fatores deixam a estimativa da busca \textbf{aci
 
 \section{Conclusões}
 
-O $k$-NN ajustado pelo PSO foi melhor que o $k$-NN padrão e que o $k$-NN sem pesos com o melhor $k$ nas três bases, em todas as sementes ($p=0{,}002$). Contra a busca aleatória com o mesmo orçamento, foi melhor na fitness nas três bases ($p=0{,}002$), mas no teste a vantagem só é estatisticamente significativa em aurora e caatinga (configuração final: $p=0{,}02$ e $0{,}002$); em boreal ela é pequena (7/10 sementes, $p=0{,}23$). Com a configuração final (inércia linear 0,9$\to$0,4), a bacc de teste foi de 0,847\pmm0,051 (aurora), 0,748\pmm0,031 (boreal) e 0,907\pmm0,022 (caatinga), com cerca de 6\,s por busca. Parte do ganho sobre o $k$-NN padrão vem do voto com correção de classe. Os pesos acrescentam de 0,04 a 0,18, mais em caatinga, que tem mais atributos.
+O $k$-NN ajustado pelo PSO foi melhor que o $k$-NN padrão e que o $k$-NN sem pesos com o melhor $k$ nas três bases, em todas as sementes ($p=0{,}002$). Contra a busca aleatória com o mesmo orçamento, foi melhor na fitness nas três bases ($p=0{,}002$), mas no teste a vantagem só é estatisticamente significativa em aurora e caatinga (configuração final: $p=0{,}02$ e $0{,}002$); em boreal ela é pequena (7/10 sementes, $p=0{,}23$). Com a configuração final (inércia linear 0,9$\to$0,4), a bacc de teste foi de 0,847\pmm0,051 (aurora), 0,748\pmm0,031 (boreal) e 0,907\pmm0,022 (caatinga), com cerca de 6\,s por busca. Parte do ganho sobre o $k$-NN padrão vem do voto com correção de classe. Com a configuração final, os pesos acrescentam de 0,04 (boreal) a 0,18 (caatinga) sobre o $k$-NN sem pesos, mais na base com mais atributos.
 
 No estudo dos parâmetros, a inércia e a velocidade máxima são os que mais mudam a dinâmica do enxame. Inércia baixa, configuração social e enxame pequeno fazem convergir cedo; inércia alta, $v_{\max}$ grande, configuração cognitiva, enxame grande e topologia em anel mantêm a exploração até o fim. Com só 500 avaliações e uma fitness ruidosa e cheia de platôs, essas dinâmicas tão diferentes se traduzem em diferenças finais pequenas, da ordem da variação entre sementes. O que funcionou melhor foi explorar no começo e refinar no fim (inércia decrescente). A amostra da fitness é o ponto fraco do método: com 250 exemplos o PSO sobreajusta (gap de $+0{,}15$), e a melhor fitness nem sempre corresponde ao melhor teste, sobretudo em boreal. Amostras maiores melhoram o teste a um custo quadrático. Uma limitação metodológica: a configuração final foi escolhida com a mesma fitness (e as mesmas amostras) usadas nas buscas, o que torna a sua fitness otimista; o teste, usado uma única vez, continua sendo uma estimativa independente. Como trabalhos futuros, ficam um orçamento maior, uma fitness com reamostragem a cada iteração (para reduzir o viés de seleção) e uma penalização que incentive pesos baixos nos atributos de ruído.
 
